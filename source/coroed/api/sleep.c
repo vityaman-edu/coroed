@@ -9,7 +9,7 @@
 
 static unsigned long long timespec2ms(const struct timespec* spec) {
   const time_t ms_in_s = 1000;
-  return (unsigned long long)spec->tv_sec * ms_in_s + spec->tv_sec / (ms_in_s * ms_in_s);
+  return (unsigned long long)spec->tv_sec * ms_in_s + spec->tv_nsec / 1000000;
 }
 
 static uint64_t clock_now() {

@@ -15,7 +15,7 @@ enum kthread_status kthread_status_from(int thrd_status) {
 enum kthread_status kthread_create(
     struct kthread* kthread, kthread_routine routine, void* argument
 ) {
-  int code = thrd_create(&kthread->thrd, routine, /* arg = */ argument);
+  int code = thrd_create(&kthread->thrd, routine, argument);
   return kthread_status_from(code);
 }
 

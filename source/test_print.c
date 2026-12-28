@@ -15,7 +15,7 @@ enum {
 static atomic_size_t printed_count = 0;
 
 TASK_DEFINE(print_loop, const char, message) {
-  const int delay = atoi(message) * DELAY;  // NOLINT
+  const int delay = atoi(message) * DELAY;
 
   for (int i = 0; i < COUNT; ++i) {
     char* msg = malloc(sizeof(char) * (strlen(message) + 1));

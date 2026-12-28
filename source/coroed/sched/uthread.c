@@ -6,25 +6,12 @@
 #include <string.h>
 #include <sys/mman.h>
 
-/**
- * Размер страницы виртуальной памяти.
- */
-#define PAGE_SIZE (size_t)(4 * 1024)  // 4 KB
+#define PAGE_SIZE (size_t)(4 * 1024)
 
-/**
- * Размер памяти, выделяемой под поток.
- */
 #define THREAD_SIZE (size_t)(256 * PAGE_SIZE)
 
-/**
- * Размер памяти, выделяемой под стек потока,
- * Отступаем 8 страниц для безопасности.
- */
 #define STACK_SIZE (size_t)(THREAD_SIZE - 8 * PAGE_SIZE)
 
-/**
- * Сохраняемые callee-saved регистры.
- */
 struct [[gnu::packed]] switch_frame {
   uint64_t r15;
   uint64_t r14;
@@ -40,24 +27,21 @@ struct switch_frame* uthread_frame(struct uthread* thread) {
 }
 
 void uthread_switch(struct uthread* prev, struct uthread* next) {
-  // Сохраняем лишь callee-saved регистры в `switch.S`, так как
-  // caller-saved регистры будут сохранены компилятором, ведь
-  // мы вызываем функцию.
 
-  void __switch_threads(void** prev, void* next);  // NOLINT
+  void __switch_threads(void** prev, void* next);
   __switch_threads(&prev->context, next->context);
 }
 
 struct uthread* uthread_allocate() {
   struct uthread* thread = mmap(
-      /* addr   */ NULL,
-      /* len    */ THREAD_SIZE,
-      /* prot   */ PROT_READ | PROT_WRITE,
-      /* flags  */ MAP_PRIVATE | MAP_ANONYMOUS | MAP_STACK,
-      /* fd     */ -1,
-      /* offset */ 0
+      NULL,
+      THREAD_SIZE,
+      PROT_READ | PROT_WRITE,
+      MAP_PRIVATE | MAP_ANONYMOUS | MAP_STACK,
+      -1,
+      0
   );
-  if (!thread) {
+  if (thread == MAP_FAILED) {
     return NULL;
   }
 
